@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lenns Rest - Api</title>
+<style>
+body{margin:0;font-family:system-ui;background:#030508;color:#e6ffff}
+.hidden{display:none}
+.card{background:rgba(0,210,255,.08);border:1px solid #00d2ff55;border-radius:14px;padding:16px;margin:12px 0;backdrop-filter:blur(12px)}
+button{width:100%;padding:10px;margin-top:8px;border:none;border-radius:10px;background:#00d2ff;font-weight:bold;cursor:pointer}
+.menu{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px}
+.menu div{border:1px solid #00d2ff55;border-radius:10px;padding:10px;text-align:center;cursor:pointer}
+#loading{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:center;background:#030508;z-index:999}
+</style>
+</head>
+<body>
+
+<div id="loading">
+  <img src="https://files.catbox.moe/2iacsu.jpeg" width="120">
+  <p>Loading Lenns Rest - Api</p>
+  <small>© 2026 Lenns Rest</small>
+</div>
+
+<div id="app" class="hidden">
+<h2>🚀 Lenns Rest - Api</h2>
+
+<div id="auth" class="card">
+  <button onclick="loginGoogle()">Login Google</button>
+  <button onclick="loginGithub()">Login GitHub</button>
+</div>
+
+<div id="dash" class="hidden">
+  <div class="card" id="profile"></div>
+
+  <div class="menu">
+    <div onclick="showAPI()">API</div>
+    <div onclick="redeem()">Redeem</div>
+    <div onclick="topup()">Top Up</div>
+    <div onclick="toko()">Toko</div>
+    <div onclick="settings()">Settings</div>
+    <div onclick="logout()">Logout</div>
+  </div>
+
+  <div id="admin" class="card hidden">
+    <b>ADMIN PANEL</b><br>
+    - Add saldo<br>
+    - Change role<br>
+    - Add limit<br>
+    - Ban user
+  </div>
+
+  <div id="api" class="card hidden"></div>
+</div>
+
+<footer style="text-align:center;opacity:.4;margin-top:20px">© Lenns Rest - Api</footer>
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.0/firebase-app.js";
+import {
+  getAuth, signInWithPopup, GoogleAuthProvider, GithubAuthProvider,
+  onAuthStateChanged, signOut
+} from "https://www.gstatic.com/firebasejs/10.7.0/firebase-auth.js";
+import { getFirestore, doc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/10.7.0/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyB4qWXG1RVgTD2_6_arJq0vbPy-nbcGDH4",
+  authDomain: "lennsrest.firebaseapp.com",
+  projectId: "lennsrest",
+  storageBucket: "lennsrest.firebasestorage.app",
+  messagingSenderId: "961125331638",
+  appId: "1:961125331638:web:c26c32b83e3e27c68aec17",
+  measurementId: "G-232J9LPQX4"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+const google = new GoogleAuthProvider();
+const github = new GithubAuthProvider();
+
+window.loginGoogle = ()=>signInWithPopup(auth, google);
+window.loginGithub = ()=>signInWithPopup(auth, github);
+window.logout = ()=>signOut(auth);
+
+function showAPI(){
+  document.getElementById("api").classList.remove("hidden");
+  document.getElementById("api").innerHTML = `
+<b>API BASE URL</b><br>
+https://lenns-rest-api.workers.dev<br><br>
+GET /ai/chat?q=halo<br>
+GET /downloader/tiktok?url=<br>
+GET /info/gempa<br><br>
+<b>HEADER:</b> Authorization: Bearer YOUR_FIREBASE_TOKEN
+`;
+}
+
+function redeem(){alert("Redeem active")}
+function topup(){alert("Top Up active")}
+function toko(){alert("Toko active")}
+function settings(){alert("Settings active")}
+
+onAuthStateChanged(auth, async user=>{
+  document.getElementById("loading").style.display="none";
+  document.getElementById("app").classList.remove("hidden");
+  if(!user) return;
+  document.getElementById("auth").classList.add("hidden");
+  document.getElementById("dash").classList.remove("hidden");
+
+  const docRef = doc(db,"users",user.uid);
+  const docSnap = await getDoc(docRef);
+  let role = "free";
+  if(!docSnap.exists()){
+    await setDoc(docRef,{displayName:user.displayName,email:user.email,role:"free",saldo:0,limit:10});
+  } else role = docSnap.data().role;
+
+  document.getElementById("profile").innerHTML = `
+    <b>${user.displayName}</b><br>
+    ${user.email}<br>
+    Role: ${role}
+  `;
+
+  if(role === "admin") document.getElementById("admin").classList.remove("hidden");
+});
+</script>
+
+</body>
+</html>
