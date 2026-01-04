@@ -3,201 +3,300 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Lenns Rest - Api FREE</title>
+    <title>Lenns Rest - Bot WA API Library</title>
     <style>
-        :root { --neon: #00d2ff; --bg: #030508; --card-bg: rgba(0,210,255,0.05); }
-        body{margin:0;font-family:system-ui;background:var(--bg);color:#e6ffff;display:flex;justify-content:center;padding:20px}
-        .hidden{display:none}
-        .card{background:var(--card-bg);border:1px solid #00d2ff33;border-radius:14px;padding:20px;margin:10px 0;backdrop-filter:blur(12px);width:100%;max-width:400px;box-sizing:border-box}
-        input{width:100%;padding:12px;margin:8px 0;border-radius:8px;border:1px solid #00d2ff55;background:#050a10;color:#fff;box-sizing:border-box}
-        button{width:100%;padding:12px;margin-top:10px;border:none;border-radius:10px;background:var(--neon);color:#000;font-weight:bold;cursor:pointer;transition:0.3s}
-        button:hover{filter: brightness(1.2); transform: translateY(-2px)}
-        .menu{display:grid;grid-template-columns: 1fr; gap:10px;margin-top:15px}
-        .menu div{border:1px solid #00d2ff33;border-radius:10px;padding:15px;text-align:center;cursor:pointer;font-size:14px;background:rgba(255,255,255,0.02)}
-        .menu div:hover{background:rgba(0,210,255,0.1); border-color: var(--neon)}
-        #loading{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:center;background:var(--bg);z-index:999}
-        code{display:block; background:#000; padding:10px; margin:10px 0; border-radius:5px; color:var(--neon); word-break: break-all; font-size: 13px; cursor: copy}
+        :root { 
+            --neon: #00d2ff; 
+            --bg: #030508; 
+            --card-bg: rgba(0, 210, 255, 0.03); 
+            --border: rgba(0, 210, 255, 0.2);
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: var(--bg);
+            color: #e6ffff;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        /* Loading Screen */
+        #loading {
+            position: fixed;
+            inset: 0;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            background: var(--bg);
+            z-index: 999;
+        }
+
+        .spinner {
+            border: 4px solid rgba(0, 210, 255, 0.1);
+            border-left-color: var(--neon);
+            border-radius: 50%;
+            width: 45px;
+            height: 45px;
+            animation: spin 1s linear infinite;
+            margin-bottom: 20px;
+        }
+
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        /* Main App Container */
+        #app {
+            width: 100%;
+            max-width: 650px;
+            transition: opacity 0.5s ease;
+        }
+
+        .hidden { display: none !important; }
+
+        .card {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 30px;
+            backdrop-filter: blur(15px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        }
+
+        h1 { 
+            margin: 0; 
+            text-align: center; 
+            color: var(--neon); 
+            letter-spacing: 3px;
+            font-size: 26px;
+        }
+
+        .subtitle {
+            text-align: center;
+            font-size: 13px;
+            opacity: 0.5;
+            margin-top: 5px;
+            margin-bottom: 25px;
+        }
+
+        input[type="text"] {
+            width: 100%;
+            padding: 15px;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            background: rgba(0, 0, 0, 0.5);
+            color: #fff;
+            outline: none;
+            font-size: 14px;
+            transition: 0.3s;
+        }
+
+        input[type="text"]:focus {
+            border-color: var(--neon);
+            box-shadow: 0 0 15px rgba(0, 210, 255, 0.2);
+        }
+
+        /* API List Styling */
+        .category-title {
+            color: var(--neon);
+            font-size: 13px;
+            font-weight: bold;
+            margin: 25px 0 10px 5px;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            border-left: 3px solid var(--neon);
+            padding-left: 12px;
+        }
+
+        .api-item {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+            margin-bottom: 10px;
+            transition: 0.3s;
+        }
+
+        .api-item:hover {
+            background: rgba(0, 210, 255, 0.05);
+            border-color: var(--border);
+        }
+
+        .api-header {
+            padding: 15px;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .method {
+            background: #00ffa3;
+            color: #000;
+            font-size: 10px;
+            font-weight: bold;
+            padding: 3px 7px;
+            border-radius: 5px;
+            margin-right: 12px;
+        }
+
+        .api-name { font-size: 14px; font-weight: 500; }
+
+        .api-content {
+            padding: 20px;
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+            background: rgba(0, 0, 0, 0.2);
+            font-size: 13px;
+        }
+
+        code {
+            display: block;
+            background: #000;
+            padding: 12px;
+            margin-top: 10px;
+            border-radius: 8px;
+            color: var(--neon);
+            word-break: break-all;
+            cursor: pointer;
+            font-family: 'Courier New', monospace;
+            border: 1px solid #1a1a1a;
+            position: relative;
+        }
+
+        code:hover { background: #050505; }
+        
+        footer {
+            margin: 40px 0;
+            text-align: center;
+            opacity: 0.4;
+            font-size: 11px;
+            letter-spacing: 1px;
+        }
     </style>
 </head>
 <body>
 
 <div id="loading">
-    <img src="https://files.catbox.moe/2iacsu.jpeg" width="80" style="border-radius:50%">
-    <p>Memuat Lenns Rest...</p>
+    <div class="spinner"></div>
+    <img src="https://files.catbox.moe/2iacsu.jpeg" width="80" style="border-radius:50%; margin-bottom: 15px; border: 2px solid var(--neon);">
+    <p style="font-size: 11px; letter-spacing: 2px;">MENYIAPKAN API VIRAL...</p>
 </div>
 
-<div id="app" class="hidden" style="width:100%; max-width:400px">
-    
-    <div id="auth-container">
-        <div id="login-form" class="card">
-            <h2 style="text-align:center; margin-top:0">LOGIN</h2>
-            <input type="email" id="login-email" placeholder="Email">
-            <input type="password" id="login-password" placeholder="Password">
-            <button onclick="handleLogin()">MASUK</button>
-            <p style="text-align:center; font-size:12px; cursor:pointer" onclick="toggleAuth(true)">Belum punya akun? <span style="color:var(--neon)">Daftar</span></p>
-        </div>
-
-        <div id="register-form" class="card hidden">
-            <h2 style="text-align:center; margin-top:0">DAFTAR</h2>
-            <input type="text" id="reg-name" placeholder="Nama Lengkap">
-            <input type="email" id="reg-email" placeholder="Email">
-            <input type="password" id="reg-password" placeholder="Password">
-            <button onclick="handleRegister()">BUAT AKUN</button>
-            <p style="text-align:center; font-size:12px; cursor:pointer" onclick="toggleAuth(false)">Sudah punya akun? <span style="color:var(--neon)">Login</span></p>
-        </div>
+<div id="app" class="hidden">
+    <div class="card">
+        <h1>LENNS BOT API</h1>
+        <div class="subtitle">Koleksi API Viral & Terbaru untuk Bot WhatsApp</div>
+        
+        <input type="text" id="apiSearch" placeholder="Cari API (Contoh: Tiktok, Gemini, Sticker)..." onkeyup="filterApi()">
+        
+        <div id="apiList">
+            </div>
     </div>
 
-    <div id="dash" class="hidden">
-        <div class="card">
-            <h3 style="margin:0" id="u-name">User</h3>
-            <p id="u-email" style="font-size:12px; opacity:0.6; margin:5px 0 15px 0">email@user.com</p>
-            
-            <div style="background:rgba(0,210,255,0.1); padding:10px; border-radius:8px; text-align:center; font-size:13px; margin-bottom:15px">
-                Status Akun: <b style="color:var(--neon)">FREE UNLIMITED</b>
-            </div>
-
-            <div class="menu">
-                <div onclick="showTab('tab-api')">🔌 Lihat API Key</div>
-                <div onclick="showTab('tab-edit')">👤 Edit Profil</div>
-                <div onclick="showTab('tab-docs')">📖 Dokumentasi</div>
-                <div onclick="handleLogout()" style="color:#ff4444; border-color: #ff444433">🚪 Logout</div>
-            </div>
-        </div>
-
-        <div id="tab-edit" class="card hidden">
-            <b>Edit Profil</b>
-            <small style="display:block; margin: 10px 0 5px 0; font-size: 11px; opacity: 0.7">Ganti Nama Lengkap:</small>
-            <input type="text" id="edit-name" placeholder="Nama Baru">
-            <button onclick="updateProfileName()">Update Nama</button>
-            <hr style="border: 0; border-top: 1px solid #444; margin: 20px 0">
-            <button style="background:transparent; color:#fff; border:1px solid #444" onclick="closeTabs()">Kembali</button>
-        </div>
-
-        <div id="tab-api" class="card hidden">
-            <b>API Key Anda:</b>
-            <code id="u-apikey" onclick="copyText(this.innerText)">LENNS-XXXXXX</code>
-            <button onclick="regenerateKey()" style="background: transparent; color: var(--neon); border: 1px solid var(--neon); font-size: 12px; padding: 5px">Ganti API Key Baru</button>
-            <button onclick="closeTabs()">Kembali</button>
-        </div>
-
-        <div id="tab-docs" class="card hidden">
-            <b>Base URL:</b>
-            <code onclick="copyText(this.innerText)">https://lenns-rest-api.workers.dev</code>
-            <b>Status:</b>
-            <p style="font-size:12px; color: var(--neon)">● Online</p>
-            <button onclick="closeTabs()">Kembali</button>
-        </div>
-    </div>
+    <footer>
+        &copy; 2024 LENNS REST • ALL RIGHTS RESERVED
+    </footer>
 </div>
 
-<script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.0/firebase-app.js";
-    import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, onAuthStateChanged, signOut, updateProfile } 
-    from "https://www.gstatic.com/firebasejs/10.7.0/firebase-auth.js";
-    import { getFirestore, doc, getDoc, setDoc, updateDoc } from "https://www.gstatic.com/firebasejs/10.7.0/firebase-firestore.js";
+<script>
+    // DATA API VIRAL (Menggunakan Provider Publik)
+    const apiData = [
+        {
+            cat: "Viral Downloader",
+            list: [
+                { name: "Tiktok No Watermark", path: "https://api.tiklydown.eu.org/api/download?url=" },
+                { name: "Instagram Reels DL", path: "https://api.botcahx.eu.org/api/dowloader/igdl?url=" },
+                { name: "Youtube Video MP4", path: "https://api.botcahx.eu.org/api/dowloader/ytv?url=" },
+                { name: "Youtube Audio MP3", path: "https://api.botcahx.eu.org/api/dowloader/ytp3?url=" },
+                { name: "Spotify Downloader", path: "https://api.botcahx.eu.org/api/download/spotify?url=" },
+                { name: "Facebook HD Download", path: "https://api.botcahx.eu.org/api/dowloader/fbdl?url=" },
+                { name: "Twitter/X Media", path: "https://api.botcahx.eu.org/api/dowloader/twitter?url=" }
+            ]
+        },
+        {
+            cat: "Artificial Intelligence",
+            list: [
+                { name: "Gemini Chat AI", path: "https://api.popcat.xyz/chatbot?msg=" },
+                { name: "ChatGPT 4 Turbo", path: "https://api.botcahx.eu.org/api/search/openai-chat?text=" },
+                { name: "Blackbox AI Code", path: "https://api.botcahx.eu.org/api/search/blackbox?text=" },
+                { name: "Character AI Chat", path: "https://api.botcahx.eu.org/api/search/c-ai?text=" },
+                { name: "Dalle-3 Image Gen", path: "https://api.popcat.xyz/dalle?prompt=" }
+            ]
+        },
+        {
+            cat: "WhatsApp Bot Tools",
+            list: [
+                { name: "Sticker Maker URL", path: "https://api.botcahx.eu.org/api/tools/sticker?url=" },
+                { name: "Remove Background", path: "https://api.botcahx.eu.org/api/tools/removebg?url=" },
+                { name: "Bot Nulis (Kertas)", path: "https://api.botcahx.eu.org/api/canvas/nulis?text=" },
+                { name: "SS Web Desktop", path: "https://api.botcahx.eu.org/api/tools/ssweb?url=" },
+                { name: "Text to Speech (TTS)", path: "https://api.botcahx.eu.org/api/tools/tts?text=" }
+            ]
+        },
+        {
+            cat: "Information & Search",
+            list: [
+                { name: "Lirik Lagu", path: "https://api.popcat.xyz/lyrics?song=" },
+                { name: "Google Search", path: "https://api.botcahx.eu.org/api/search/google?text=" },
+                { name: "Info Gempa BMKG", path: "https://api.botcahx.eu.org/api/info/gempa" },
+                { name: "Jadwal Sholat", path: "https://api.botcahx.eu.org/api/info/jadwalsholat?kota=" },
+                { name: "Al-Quran Digital", path: "https://api.botcahx.eu.org/api/islam/al-quran?surah=" }
+            ]
+        }
+    ];
 
-    const firebaseConfig = {
-        apiKey: "AIzaSyB4qWXG1RVgTD2_6_arJq0vbPy-nbcGDH4",
-        authDomain: "lennsrest.firebaseapp.com",
-        projectId: "lennsrest",
-        storageBucket: "lennsrest.firebasestorage.app",
-        messagingSenderId: "961125331638",
-        appId: "1:961125331638:web:c26c32b83e3e27c68aec17"
-    };
+    function renderApi() {
+        const container = document.getElementById('apiList');
+        let html = '';
+        
+        apiData.forEach(group => {
+            html += `<div class="category-title">${group.cat}</div>`;
+            group.list.forEach(api => {
+                html += `
+                <div class="api-item" data-name="${api.name.toLowerCase()}">
+                    <div class="api-header" onclick="this.nextElementSibling.classList.toggle('hidden')">
+                        <span class="api-name"><span class="method">GET</span> ${api.name}</span>
+                        <span style="opacity:0.5; font-size:10px;">▼</span>
+                    </div>
+                    <div class="api-content hidden">
+                        <p style="margin:0 0 10px 0; opacity:0.7;">Gunakan endpoint ini di script Bot WhatsApp Anda:</p>
+                        <code onclick="copyText(this.innerText)">${api.path}</code>
+                        <div style="margin-top:10px; font-size:11px; color:#00ffa3;">Status: Active</div>
+                    </div>
+                </div>`;
+            });
+        });
+        container.innerHTML = html;
+    }
 
-    const app = initializeApp(firebaseConfig);
-    const auth = getAuth(app);
-    const db = getFirestore(app);
-
-    // --- UTILS ---
-    const generateRandomKey = () => "LENNS-" + Math.random().toString(36).substring(2,12).toUpperCase();
-    
     window.copyText = (text) => {
         navigator.clipboard.writeText(text);
-        alert("Berhasil disalin ke clipboard!");
+        alert("URL API Berhasil Disalin!");
     };
 
-    window.toggleAuth = (isReg) => {
-        document.getElementById('login-form').classList.toggle('hidden', isReg);
-        document.getElementById('register-form').classList.toggle('hidden', !isReg);
+    window.filterApi = () => {
+        const q = document.getElementById('apiSearch').value.toLowerCase();
+        document.querySelectorAll('.api-item').forEach(el => {
+            el.style.display = el.getAttribute('data-name').includes(q) ? 'block' : 'none';
+        });
+        // Sembunyikan kategori jika sedang mencari
+        document.querySelectorAll('.category-title').forEach(title => {
+            title.style.display = q === "" ? 'block' : 'none';
+        });
     };
 
-    window.showTab = (id) => {
-        closeTabs();
-        document.getElementById(id).classList.remove('hidden');
+    window.onload = () => {
+        renderApi();
+        // Simulasi loading 2 detik agar keren
+        setTimeout(() => {
+            document.getElementById('loading').classList.add('hidden');
+            document.getElementById('app').classList.remove('hidden');
+        }, 2000);
     };
-
-    window.closeTabs = () => {
-        ['tab-api', 'tab-docs', 'tab-edit'].forEach(t => document.getElementById(t).classList.add('hidden'));
-    };
-
-    // --- LOGIC FUNCTIONS ---
-    window.updateProfileName = async () => {
-        const newName = document.getElementById('edit-name').value;
-        const user = auth.currentUser;
-        if(!newName) return alert("Nama tidak boleh kosong!");
-        try {
-            await updateProfile(user, { displayName: newName });
-            await updateDoc(doc(db, "users", user.uid), { name: newName });
-            document.getElementById('u-name').innerText = newName;
-            alert("Nama berhasil diubah!");
-        } catch (err) { alert("Error: " + err.message); }
-    };
-
-    window.regenerateKey = async () => {
-        if(!confirm("Yakin ingin mengganti API Key? Key lama tidak akan bisa digunakan lagi.")) return;
-        const user = auth.currentUser;
-        const newKey = generateRandomKey();
-        try {
-            await updateDoc(doc(db, "users", user.uid), { apikey: newKey });
-            document.getElementById('u-apikey').innerText = newKey;
-            alert("API Key baru telah dibuat!");
-        } catch (err) { alert("Error: " + err.message); }
-    };
-
-    // --- AUTH ACTIONS ---
-    window.handleRegister = async () => {
-        const n = document.getElementById('reg-name').value;
-        const e = document.getElementById('reg-email').value;
-        const p = document.getElementById('reg-password').value;
-        if(!n || !e || p.length < 6) return alert("Periksa kembali input Anda!");
-        try {
-            const res = await createUserWithEmailAndPassword(auth, e, p);
-            await updateProfile(res.user, { displayName: n });
-            await setDoc(doc(db, "users", res.user.uid), {
-                name: n, email: e, apikey: generateRandomKey()
-            });
-        } catch (err) { alert(err.message); }
-    };
-
-    window.handleLogin = async () => {
-        const e = document.getElementById('login-email').value;
-        const p = document.getElementById('login-password').value;
-        try { await signInWithEmailAndPassword(auth, e, p); } 
-        catch (err) { alert("Login Gagal!"); }
-    };
-
-    window.handleLogout = () => signOut(auth);
-
-    onAuthStateChanged(auth, async user => {
-        document.getElementById("loading").style.display = "none";
-        document.getElementById("app").classList.remove("hidden");
-        if (user) {
-            document.getElementById("auth-container").classList.add("hidden");
-            document.getElementById("dash").classList.remove("hidden");
-            const snap = await getDoc(doc(db, "users", user.uid));
-            if(snap.exists()){
-                const d = snap.data();
-                document.getElementById('u-name').innerText = d.name;
-                document.getElementById('u-email').innerText = d.email;
-                document.getElementById('u-apikey').innerText = d.apikey;
-                document.getElementById('edit-name').value = d.name;
-            }
-        } else {
-            document.getElementById("auth-container").classList.remove("hidden");
-            document.getElementById("dash").classList.add("hidden");
-        }
-    });
 </script>
 </body>
 </html>
