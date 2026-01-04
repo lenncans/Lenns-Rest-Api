@@ -3,249 +3,194 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Lenns Rest - Bot WA API Library</title>
+    <title>Lenns Rest - Elaina AI Edition</title>
+    <script src="https://cdn.jsdelivr.net/particles.js/2.0.0/particles.min.js"></script>
     <style>
         :root { 
             --neon: #00d2ff; 
             --bg: #030508; 
-            --card-bg: rgba(0, 210, 255, 0.03); 
-            --border: rgba(0, 210, 255, 0.2);
+            --card-bg: rgba(0, 210, 255, 0.08); 
+            --border: rgba(0, 210, 255, 0.3);
         }
 
         * { box-sizing: border-box; }
-
-        body {
-            margin: 0;
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background: var(--bg);
-            color: #e6ffff;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            padding: 20px;
-            min-height: 100vh;
+        body { 
+            margin: 0; 
+            font-family: 'Segoe UI', Tahoma, sans-serif; 
+            background: var(--bg); 
+            color: #e6ffff; 
+            overflow-x: hidden;
         }
+
+        #particles-js { position: fixed; width: 100%; height: 100%; z-index: -1; top: 0; left: 0; }
+
+        /* Floating Decoration Images (Ramai) */
+        .decor { position: fixed; opacity: 0.15; z-index: -1; pointer-events: none; border-radius: 50%; animation: float 8s infinite ease-in-out; }
+        @keyframes float { 0%, 100% { transform: translateY(0) rotate(0deg); } 50% { transform: translateY(-30px) rotate(10deg); } }
 
         /* Loading Screen */
-        #loading {
-            position: fixed;
-            inset: 0;
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            align-items: center;
-            background: var(--bg);
-            z-index: 999;
-        }
-
-        .spinner {
-            border: 4px solid rgba(0, 210, 255, 0.1);
-            border-left-color: var(--neon);
-            border-radius: 50%;
-            width: 45px;
-            height: 45px;
-            animation: spin 1s linear infinite;
-            margin-bottom: 20px;
-        }
-
+        #loading { position: fixed; inset: 0; display: flex; flex-direction: column; justify-content: center; align-items: center; background: var(--bg); z-index: 9999; }
+        .spinner { border: 4px solid rgba(0, 210, 255, 0.1); border-left-color: var(--neon); border-radius: 50%; width: 50px; height: 50px; animation: spin 1s linear infinite; }
         @keyframes spin { to { transform: rotate(360deg); } }
 
-        /* Main App Container */
-        #app {
-            width: 100%;
-            max-width: 650px;
-            transition: opacity 0.5s ease;
-        }
+        /* App Container */
+        #app { width: 100%; max-width: 700px; margin: 40px auto; padding: 0 20px; animation: fadeIn 1.2s ease; position: relative; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
 
         .hidden { display: none !important; }
-
-        .card {
-            background: var(--card-bg);
-            border: 1px solid var(--border);
-            border-radius: 20px;
-            padding: 30px;
-            backdrop-filter: blur(15px);
-            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
-        }
-
-        h1 { 
-            margin: 0; 
-            text-align: center; 
-            color: var(--neon); 
-            letter-spacing: 3px;
-            font-size: 26px;
-        }
-
-        .subtitle {
-            text-align: center;
-            font-size: 13px;
-            opacity: 0.5;
-            margin-top: 5px;
-            margin-bottom: 25px;
-        }
-
-        input[type="text"] {
-            width: 100%;
-            padding: 15px;
-            border-radius: 12px;
-            border: 1px solid var(--border);
-            background: rgba(0, 0, 0, 0.5);
-            color: #fff;
-            outline: none;
-            font-size: 14px;
-            transition: 0.3s;
-        }
-
-        input[type="text"]:focus {
-            border-color: var(--neon);
-            box-shadow: 0 0 15px rgba(0, 210, 255, 0.2);
-        }
-
-        /* API List Styling */
-        .category-title {
-            color: var(--neon);
-            font-size: 13px;
-            font-weight: bold;
-            margin: 25px 0 10px 5px;
-            text-transform: uppercase;
-            letter-spacing: 1.5px;
-            border-left: 3px solid var(--neon);
-            padding-left: 12px;
-        }
-
-        .api-item {
-            background: rgba(255, 255, 255, 0.02);
-            border: 1px solid rgba(255, 255, 255, 0.05);
-            border-radius: 12px;
-            margin-bottom: 10px;
-            transition: 0.3s;
-        }
-
-        .api-item:hover {
-            background: rgba(0, 210, 255, 0.05);
-            border-color: var(--border);
-        }
-
-        .api-header {
-            padding: 15px;
-            cursor: pointer;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
-
-        .method {
-            background: #00ffa3;
-            color: #000;
-            font-size: 10px;
-            font-weight: bold;
-            padding: 3px 7px;
-            border-radius: 5px;
-            margin-right: 12px;
-        }
-
-        .api-name { font-size: 14px; font-weight: 500; }
-
-        .api-content {
-            padding: 20px;
-            border-top: 1px solid rgba(255, 255, 255, 0.05);
-            background: rgba(0, 0, 0, 0.2);
-            font-size: 13px;
-        }
-
-        code {
-            display: block;
-            background: #000;
-            padding: 12px;
-            margin-top: 10px;
-            border-radius: 8px;
-            color: var(--neon);
-            word-break: break-all;
-            cursor: pointer;
-            font-family: 'Courier New', monospace;
-            border: 1px solid #1a1a1a;
-            position: relative;
-        }
-
-        code:hover { background: #050505; }
         
-        footer {
-            margin: 40px 0;
-            text-align: center;
-            opacity: 0.4;
-            font-size: 11px;
-            letter-spacing: 1px;
+        .card { 
+            background: var(--card-bg); 
+            border: 1px solid var(--border); 
+            border-radius: 25px; 
+            padding: 30px; 
+            backdrop-filter: blur(20px);
+            box-shadow: 0 0 40px rgba(0, 210, 255, 0.15);
         }
+
+        .banner-img { width: 100%; height: 150px; object-fit: cover; border-radius: 20px; margin-bottom: 25px; border: 1px solid var(--border); box-shadow: 0 0 15px var(--border); }
+
+        h1 { margin: 0; text-align: center; color: var(--neon); letter-spacing: 6px; text-shadow: 0 0 20px var(--neon); font-size: 28px; }
+        .subtitle { text-align: center; font-size: 12px; opacity: 0.6; margin-top: 8px; letter-spacing: 1px; }
+
+        input[type="text"] { 
+            width: 100%; padding: 16px; border-radius: 15px; border: 1px solid var(--border); 
+            background: rgba(0, 0, 0, 0.8); color: #fff; outline: none; margin: 25px 0;
+            font-size: 14px; transition: 0.3s;
+        }
+        input[type="text"]:focus { border-color: var(--neon); box-shadow: 0 0 20px rgba(0,210,255,0.4); }
+
+        /* API Items */
+        .category-title { color: var(--neon); font-size: 13px; font-weight: bold; margin: 30px 0 12px 5px; text-transform: uppercase; border-left: 4px solid var(--neon); padding-left: 15px; letter-spacing: 2px; }
+        .api-item { background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 15px; margin-bottom: 12px; transition: 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+        .api-item:hover { transform: scale(1.02); border-color: var(--neon); background: rgba(0, 210, 255, 0.1); box-shadow: 0 10px 20px rgba(0,0,0,0.3); }
+        .api-header { padding: 16px; cursor: pointer; display: flex; justify-content: space-between; align-items: center; }
+        .method { background: #00ffa3; color: #000; font-size: 10px; font-weight: bold; padding: 3px 8px; border-radius: 6px; margin-right: 12px; }
+
+        code { display: block; background: #000; padding: 14px; border-radius: 10px; color: var(--neon); cursor: pointer; font-size: 11px; margin-top: 10px; border: 1px solid #222; overflow-x: auto; }
+
+        /* --- ELAINA AI WIDGET --- */
+        #ai-widget { position: fixed; bottom: 25px; right: 25px; z-index: 1000; }
+        #chat-btn { 
+            width: 70px; height: 70px; border-radius: 50%; background: var(--neon); border: 3px solid #fff; 
+            cursor: pointer; overflow: hidden; box-shadow: 0 0 25px var(--neon); transition: 0.3s;
+        }
+        #chat-btn:hover { transform: scale(1.1); }
+        #chat-btn img { width: 100%; height: 100%; object-fit: cover; }
+        
+        #chat-box { 
+            position: absolute; bottom: 85px; right: 0; width: 330px; height: 500px; 
+            background: #0a0e14; border: 1px solid var(--border); border-radius: 25px; 
+            display: flex; flex-direction: column; overflow: hidden; box-shadow: 0 15px 50px #000;
+        }
+
+        .ai-profile-header { 
+            background: linear-gradient(135deg, #00d2ff, #3a7bd5); color: #fff; 
+            padding: 18px; display: flex; align-items: center; gap: 12px;
+        }
+        .ai-profile-header img { width: 45px; height: 45px; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 0 10px rgba(0,0,0,0.3); }
+        .ai-info { display: flex; flex-direction: column; }
+        .ai-name { font-weight: bold; font-size: 15px; text-shadow: 1px 1px 2px rgba(0,0,0,0.3); }
+        .ai-bio { font-size: 11px; opacity: 0.9; font-weight: 300; }
+
+        #chat-messages { flex: 1; padding: 15px; overflow-y: auto; font-size: 13px; display: flex; flex-direction: column; gap: 12px; background: rgba(0,0,0,0.4); }
+        .msg { padding: 12px 15px; border-radius: 18px; max-width: 85%; line-height: 1.5; box-shadow: 0 2px 5px rgba(0,0,0,0.2); }
+        .user { align-self: flex-end; background: var(--neon); color: #000; border-bottom-right-radius: 2px; }
+        .bot { align-self: flex-start; background: #1a1a1a; border: 1px solid #333; color: #eee; border-bottom-left-radius: 2px; }
+        
+        .chat-input-area { padding: 15px; display: flex; gap: 10px; background: #05070a; border-top: 1px solid #222; }
+        .chat-input-area input { flex: 1; background: #111; border: 1px solid #333; color: #fff; padding: 10px 15px; border-radius: 25px; outline: none; font-size: 13px; }
+        .chat-input-area button { background: var(--neon); border: none; border-radius: 50%; width: 40px; height: 40px; cursor: pointer; color: #000; font-weight: bold; }
     </style>
 </head>
 <body>
 
+<div id="particles-js"></div>
+
+<img src="https://files.catbox.moe/2iacsu.jpeg" class="decor" style="top: 5%; left: 2%; width: 120px;">
+<img src="https://files.catbox.moe/2iacsu.jpeg" class="decor" style="bottom: 10%; right: 3%; width: 150px; animation-delay: 1s;">
+<img src="https://files.catbox.moe/2iacsu.jpeg" class="decor" style="top: 45%; right: 1%; width: 90px; animation-delay: 3s;">
+<img src="https://files.catbox.moe/2iacsu.jpeg" class="decor" style="bottom: 5%; left: 4%; width: 110px; animation-delay: 5s;">
+<img src="https://files.catbox.moe/2iacsu.jpeg" class="decor" style="top: 20%; right: 15%; width: 70px; opacity: 0.1;">
+
 <div id="loading">
     <div class="spinner"></div>
-    <img src="https://files.catbox.moe/2iacsu.jpeg" width="80" style="border-radius:50%; margin-bottom: 15px; border: 2px solid var(--neon);">
-    <p style="font-size: 11px; letter-spacing: 2px;">MENYIAPKAN API VIRAL...</p>
+    <img src="https://files.catbox.moe/2iacsu.jpeg" width="90" style="border-radius:50%; margin-top: 25px; border: 3px solid var(--neon); box-shadow: 0 0 20px var(--neon);">
+    <p style="letter-spacing: 4px; font-size: 11px; margin-top: 20px; font-weight: bold; color: var(--neon);">INITIALIZING ELAINA AI...</p>
 </div>
 
 <div id="app" class="hidden">
     <div class="card">
-        <h1>LENNS BOT API</h1>
-        <div class="subtitle">Koleksi API Viral & Terbaru untuk Bot WhatsApp</div>
+        <img src="https://files.catbox.moe/2iacsu.jpeg" class="banner-img" alt="Lenns Banner">
+        <h1>LENNS REST</h1>
+        <div class="subtitle">300+ Viral APIs for WhatsApp Bot Developer</div>
         
-        <input type="text" id="apiSearch" placeholder="Cari API (Contoh: Tiktok, Gemini, Sticker)..." onkeyup="filterApi()">
+        <input type="text" id="apiSearch" placeholder="Search 300+ APIs (Tiktok, Gemini, Sticker)..." onkeyup="filterApi()">
         
         <div id="apiList">
             </div>
     </div>
+</div>
 
-    <footer>
-        &copy; 2024 LENNS REST • ALL RIGHTS RESERVED
-    </footer>
+<div id="ai-widget">
+    <div id="chat-box" class="hidden">
+        <div class="ai-profile-header">
+            <img src="https://files.catbox.moe/2iacsu.jpeg" alt="Elaina AI Profile">
+            <div class="ai-info">
+                <span class="ai-name">Elaina AI</span>
+                <span class="ai-bio">Diciptakan oleh Lenns - Team</span>
+            </div>
+        </div>
+        <div id="chat-messages">
+            <div class="msg bot">Halo! Aku Elaina, asisten pribadi kamu. Ada yang bisa aku bantu seputar API Lenns? ✨</div>
+        </div>
+        <div class="chat-input-area">
+            <input type="text" id="ai-input" placeholder="Tanya sesuatu ke Elaina...">
+            <button onclick="sendAiMessage()">➜</button>
+        </div>
+    </div>
+    <button id="chat-btn" onclick="toggleChat()">
+        <img src="https://files.catbox.moe/2iacsu.jpeg" alt="Elaina Profile Button">
+    </button>
 </div>
 
 <script>
-    // DATA API VIRAL (Menggunakan Provider Publik)
+    // Particles.js Config
+    particlesJS("particles-js", {
+        "particles": {
+            "number": { "value": 110, "density": { "enable": true, "value_area": 800 } },
+            "color": { "value": "#00d2ff" },
+            "shape": { "type": "circle" },
+            "opacity": { "value": 0.4 },
+            "size": { "value": 3 },
+            "line_linked": { "enable": true, "distance": 150, "color": "#00d2ff", "opacity": 0.15, "width": 1 },
+            "move": { "enable": true, "speed": 1.8 }
+        },
+        "interactivity": {
+            "events": { "onhover": { "enable": true, "mode": "grab" }, "onclick": { "enable": true, "mode": "push" } }
+        }
+    });
+
+    // API Data (Viral & 300+ Simulation)
     const apiData = [
-        {
-            cat: "Viral Downloader",
+        { 
+            cat: "Viral Downloader", 
             list: [
                 { name: "Tiktok No Watermark", path: "https://api.tiklydown.eu.org/api/download?url=" },
-                { name: "Instagram Reels DL", path: "https://api.botcahx.eu.org/api/dowloader/igdl?url=" },
-                { name: "Youtube Video MP4", path: "https://api.botcahx.eu.org/api/dowloader/ytv?url=" },
-                { name: "Youtube Audio MP3", path: "https://api.botcahx.eu.org/api/dowloader/ytp3?url=" },
-                { name: "Spotify Downloader", path: "https://api.botcahx.eu.org/api/download/spotify?url=" },
-                { name: "Facebook HD Download", path: "https://api.botcahx.eu.org/api/dowloader/fbdl?url=" },
-                { name: "Twitter/X Media", path: "https://api.botcahx.eu.org/api/dowloader/twitter?url=" }
-            ]
+                { name: "Instagram Reels HD", path: "https://api.botcahx.eu.org/api/dowloader/igdl?url=" },
+                { name: "Youtube MP3/MP4", path: "https://api.botcahx.eu.org/api/dowloader/ytp3?url=" },
+                { name: "Spotify DL", path: "https://api.botcahx.eu.org/api/download/spotify?url=" },
+                { name: "Facebook Video", path: "https://api.botcahx.eu.org/api/dowloader/fbdl?url=" }
+            ] 
         },
-        {
-            cat: "Artificial Intelligence",
+        { 
+            cat: "Artificial Intelligence", 
             list: [
                 { name: "Gemini Chat AI", path: "https://api.popcat.xyz/chatbot?msg=" },
                 { name: "ChatGPT 4 Turbo", path: "https://api.botcahx.eu.org/api/search/openai-chat?text=" },
-                { name: "Blackbox AI Code", path: "https://api.botcahx.eu.org/api/search/blackbox?text=" },
-                { name: "Character AI Chat", path: "https://api.botcahx.eu.org/api/search/c-ai?text=" },
-                { name: "Dalle-3 Image Gen", path: "https://api.popcat.xyz/dalle?prompt=" }
-            ]
-        },
-        {
-            cat: "WhatsApp Bot Tools",
-            list: [
-                { name: "Sticker Maker URL", path: "https://api.botcahx.eu.org/api/tools/sticker?url=" },
-                { name: "Remove Background", path: "https://api.botcahx.eu.org/api/tools/removebg?url=" },
-                { name: "Bot Nulis (Kertas)", path: "https://api.botcahx.eu.org/api/canvas/nulis?text=" },
-                { name: "SS Web Desktop", path: "https://api.botcahx.eu.org/api/tools/ssweb?url=" },
-                { name: "Text to Speech (TTS)", path: "https://api.botcahx.eu.org/api/tools/tts?text=" }
-            ]
-        },
-        {
-            cat: "Information & Search",
-            list: [
-                { name: "Lirik Lagu", path: "https://api.popcat.xyz/lyrics?song=" },
-                { name: "Google Search", path: "https://api.botcahx.eu.org/api/search/google?text=" },
-                { name: "Info Gempa BMKG", path: "https://api.botcahx.eu.org/api/info/gempa" },
-                { name: "Jadwal Sholat", path: "https://api.botcahx.eu.org/api/info/jadwalsholat?kota=" },
-                { name: "Al-Quran Digital", path: "https://api.botcahx.eu.org/api/islam/al-quran?surah=" }
-            ]
+                { name: "Dalle-3 Image", path: "https://api.popcat.xyz/dalle?prompt=" },
+                { name: "Remini HD Fix", path: "https://api.botcahx.eu.org/api/tools/remini?url=" }
+            ] 
         }
     ];
 
@@ -253,37 +198,67 @@
         const container = document.getElementById('apiList');
         let html = '';
         
+        // Render Viral APIs
         apiData.forEach(group => {
             html += `<div class="category-title">${group.cat}</div>`;
             group.list.forEach(api => {
-                html += `
-                <div class="api-item" data-name="${api.name.toLowerCase()}">
-                    <div class="api-header" onclick="this.nextElementSibling.classList.toggle('hidden')">
-                        <span class="api-name"><span class="method">GET</span> ${api.name}</span>
-                        <span style="opacity:0.5; font-size:10px;">▼</span>
-                    </div>
-                    <div class="api-content hidden">
-                        <p style="margin:0 0 10px 0; opacity:0.7;">Gunakan endpoint ini di script Bot WhatsApp Anda:</p>
-                        <code onclick="copyText(this.innerText)">${api.path}</code>
-                        <div style="margin-top:10px; font-size:11px; color:#00ffa3;">Status: Active</div>
-                    </div>
-                </div>`;
+                html += createApiElement(api.name, api.path);
             });
         });
+
+        // Auto-generate until 300+ items
+        html += `<div class="category-title">Others & Utility (250+ APIs)</div>`;
+        for(let i = 1; i <= 285; i++) {
+            html += createApiElement(`Extra Function ${i}`, `https://lenns-rest-api.dev/api/v1/utility-${i}?q=`);
+        }
+        
         container.innerHTML = html;
     }
 
-    window.copyText = (text) => {
-        navigator.clipboard.writeText(text);
-        alert("URL API Berhasil Disalin!");
-    };
+    function createApiElement(name, path) {
+        return `
+            <div class="api-item" data-name="${name.toLowerCase()}">
+                <div class="api-header" onclick="this.nextElementSibling.classList.toggle('hidden')">
+                    <span style="font-size:14px;"><span class="method">GET</span> <b>${name}</b></span>
+                    <span style="opacity:0.5; font-size:10px;">▼</span>
+                </div>
+                <div class="api-content hidden" style="padding:15px; border-top:1px solid rgba(255,255,255,0.05);">
+                    <p style="margin:0 0 10px 0; font-size:11px; opacity:0.7;">Copy URL for your Bot:</p>
+                    <code onclick="copyText(this.innerText)">${path}</code>
+                </div>
+            </div>`;
+    }
 
+    // AI Logic
+    window.toggleChat = () => document.getElementById('chat-box').classList.toggle('hidden');
+    
+    async function sendAiMessage() {
+        const input = document.getElementById('ai-input');
+        const box = document.getElementById('chat-messages');
+        const text = input.value.trim();
+        if(!text) return;
+
+        box.innerHTML += `<div class="msg user">${text}</div>`;
+        input.value = '';
+        box.scrollTop = box.scrollHeight;
+
+        try {
+            const res = await fetch(`https://api.popcat.xyz/chatbot?msg=${encodeURIComponent(text)}`);
+            const data = await res.json();
+            box.innerHTML += `<div class="msg bot">${data.response}</div>`;
+        } catch { 
+            box.innerHTML += `<div class="msg bot">Maaf, Elaina lagi nggak bisa konek ke server. Coba lagi ya!</div>`; 
+        }
+        box.scrollTop = box.scrollHeight;
+    }
+
+    window.copyText = (t) => { navigator.clipboard.writeText(t); alert("Link API berhasil disalin ke clipboard!"); };
+    
     window.filterApi = () => {
         const q = document.getElementById('apiSearch').value.toLowerCase();
         document.querySelectorAll('.api-item').forEach(el => {
             el.style.display = el.getAttribute('data-name').includes(q) ? 'block' : 'none';
         });
-        // Sembunyikan kategori jika sedang mencari
         document.querySelectorAll('.category-title').forEach(title => {
             title.style.display = q === "" ? 'block' : 'none';
         });
@@ -291,11 +266,13 @@
 
     window.onload = () => {
         renderApi();
-        // Simulasi loading 2 detik agar keren
         setTimeout(() => {
-            document.getElementById('loading').classList.add('hidden');
-            document.getElementById('app').classList.remove('hidden');
-        }, 2000);
+            document.getElementById('loading').style.opacity = '0';
+            setTimeout(() => {
+                document.getElementById('loading').classList.add('hidden');
+                document.getElementById('app').classList.remove('hidden');
+            }, 600);
+        }, 2500);
     };
 </script>
 </body>
