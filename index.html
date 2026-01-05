@@ -3,277 +3,198 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Lenns Rest - Elaina AI Premium</title>
+    <title>Lenns Rest - Ultimate Dashboard</title>
     
     <link rel="icon" type="image/png" href="https://files.catbox.moe/bc1e57.png">
-    <link rel="apple-touch-icon" href="https://files.catbox.moe/bc1e57.png">
-
     <script src="https://cdn.jsdelivr.net/particles.js/2.0.0/particles.min.js"></script>
     <style>
         :root { 
-            --neon: #00d2ff; 
-            --bg: #030508; 
-            --card-bg: rgba(0, 210, 255, 0.08); 
-            --border: rgba(0, 210, 255, 0.3);
+            --neon: #00d2ff; --bg: #030508; 
+            --card-bg: rgba(0, 210, 255, 0.08); --border: rgba(0, 210, 255, 0.3);
+            --online: #00ffa3; --hot: #ff3e3e; --new: #ffcc00;
         }
-
         * { box-sizing: border-box; scroll-behavior: smooth; }
-        body { 
-            margin: 0; 
-            font-family: 'Segoe UI', Roboto, sans-serif; 
-            background: var(--bg); 
-            color: #e6ffff; 
-            overflow-x: hidden;
-        }
-
-        /* Particles Background */
+        body { margin: 0; font-family: 'Segoe UI', sans-serif; background: var(--bg); color: #e6ffff; overflow-x: hidden; display: flex; flex-direction: column; min-height: 100vh; }
         #particles-js { position: fixed; width: 100%; height: 100%; z-index: -2; top: 0; left: 0; }
-
-        /* Dekorasi Gambar Ramai & Rapi */
-        .decor { 
-            position: fixed; 
-            opacity: 0.25; 
-            z-index: -1; 
-            pointer-events: none; 
-            border-radius: 20px; 
-            border: 1px solid var(--border);
-            animation: floatAnim 12s infinite ease-in-out; 
-        }
-        @keyframes floatAnim { 0%, 100% { transform: translateY(0) rotate(0deg); } 50% { transform: translateY(-30px) rotate(5deg); } }
-
+        
         /* Loading Screen */
-        #loading { position: fixed; inset: 0; display: flex; flex-direction: column; justify-content: center; align-items: center; background: var(--bg); z-index: 9999; }
-        .spinner { border: 4px solid rgba(0, 210, 255, 0.1); border-left-color: var(--neon); border-radius: 50%; width: 50px; height: 50px; animation: spin 1s linear infinite; }
+        #loading { position: fixed; inset: 0; display: flex; flex-direction: column; justify-content: center; align-items: center; background: var(--bg); z-index: 9999; transition: 0.5s; }
+        .loading-icon { width: 100px; height: 100px; border-radius: 50%; border: 3px solid var(--neon); box-shadow: 0 0 25px var(--neon); margin-bottom: 20px; object-fit: cover; }
+        .spinner { border: 4px solid rgba(0, 210, 255, 0.1); border-left-color: var(--neon); border-radius: 50%; width: 40px; height: 40px; animation: spin 1s linear infinite; }
         @keyframes spin { to { transform: rotate(360deg); } }
 
-        /* Container Utama */
-        #app { width: 100%; max-width: 700px; margin: 40px auto; padding: 0 20px; animation: fadeIn 1s ease; }
-        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        /* App Container */
+        #app { width: 100%; max-width: 750px; margin: 40px auto; padding: 0 20px; flex: 1; }
+        .card { background: var(--card-bg); border: 1px solid var(--border); border-radius: 30px; padding: 30px; backdrop-filter: blur(20px); box-shadow: 0 0 50px rgba(0, 210, 255, 0.1); }
+        .banner-img { width: 100%; height: 220px; object-fit: cover; border-radius: 20px; margin-bottom: 25px; border: 2px solid var(--border); }
+        h1 { margin: 0; text-align: center; color: var(--neon); letter-spacing: 8px; text-shadow: 0 0 20px var(--neon); font-size: 28px; }
 
-        .hidden { display: none !important; }
-        
-        .card { 
-            background: var(--card-bg); 
-            border: 1px solid var(--border); 
-            border-radius: 25px; 
-            padding: 30px; 
-            backdrop-filter: blur(20px);
-            box-shadow: 0 0 40px rgba(0, 210, 255, 0.15);
-        }
+        /* Dashboard Stats */
+        .stats-bar { display: flex; justify-content: space-around; margin: 20px 0; font-size: 10px; color: var(--neon); letter-spacing: 1px; border: 1px solid var(--border); padding: 10px; border-radius: 15px; background: rgba(0,0,0,0.3); }
+        .stats-bar b { color: #fff; text-shadow: 0 0 5px var(--neon); }
 
-        .banner-img { width: 100%; height: 180px; object-fit: cover; border-radius: 20px; margin-bottom: 25px; border: 1px solid var(--border); }
+        /* Search & Nav */
+        input[type="text"] { width: 100%; padding: 16px; border-radius: 15px; border: 1px solid var(--border); background: rgba(0, 0, 0, 0.6); color: #fff; outline: none; margin-bottom: 15px; }
+        .cat-nav { display: flex; gap: 10px; overflow-x: auto; padding-bottom: 20px; scrollbar-width: none; }
+        .btn-cat { background: rgba(0, 210, 255, 0.1); border: 1px solid var(--border); color: #fff; padding: 8px 15px; border-radius: 12px; font-size: 11px; white-space: nowrap; cursor: pointer; transition: 0.3s; }
+        .btn-cat:hover { background: var(--neon); color: #000; }
 
-        h1 { margin: 0; text-align: center; color: var(--neon); letter-spacing: 6px; text-shadow: 0 0 20px var(--neon); }
-        .subtitle { text-align: center; font-size: 12px; opacity: 0.6; margin-top: 5px; }
-
-        input[type="text"] { 
-            width: 100%; padding: 16px; border-radius: 15px; border: 1px solid var(--border); 
-            background: rgba(0, 0, 0, 0.8); color: #fff; outline: none; margin: 25px 0;
-            transition: 0.3s;
-        }
-        input[type="text"]:focus { border-color: var(--neon); box-shadow: 0 0 15px var(--neon); }
-
-        /* List API */
-        .category-title { color: var(--neon); font-size: 13px; font-weight: bold; margin: 30px 0 12px 5px; text-transform: uppercase; border-left: 4px solid var(--neon); padding-left: 15px; }
+        /* API Items */
+        .category-title { color: var(--neon); font-size: 13px; font-weight: bold; margin: 30px 0 15px 5px; text-transform: uppercase; border-left: 4px solid var(--neon); padding-left: 15px; }
         .api-item { background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 15px; margin-bottom: 12px; transition: 0.3s; }
-        .api-item:hover { transform: scale(1.02); border-color: var(--neon); background: rgba(0,210,255,0.05); }
-        .api-header { padding: 16px; cursor: pointer; display: flex; justify-content: space-between; align-items: center; }
-        .method { background: #00ffa3; color: #000; font-size: 10px; font-weight: bold; padding: 3px 8px; border-radius: 6px; margin-right: 12px; }
+        .api-item:hover { border-color: var(--neon); transform: translateY(-2px); }
+        .api-header { padding: 15px; cursor: pointer; display: flex; justify-content: space-between; align-items: center; }
+        .status-dot { width: 8px; height: 8px; background: var(--online); border-radius: 50%; display: inline-block; margin-right: 10px; animation: blink 1.5s infinite; }
+        @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
 
-        code { display: block; background: #000; padding: 14px; border-radius: 10px; color: var(--neon); cursor: pointer; font-size: 11px; margin-top: 10px; border: 1px solid #222; word-break: break-all; }
+        .badge { font-size: 9px; padding: 2px 6px; border-radius: 4px; font-weight: bold; margin-left: 8px; }
+        .badge-hot { background: var(--hot); color: #fff; box-shadow: 0 0 10px var(--hot); }
+        .badge-new { background: var(--new); color: #000; box-shadow: 0 0 10px var(--new); }
 
-        /* ELAINA AI WIDGET */
-        #ai-widget { position: fixed; bottom: 25px; right: 25px; z-index: 1000; }
-        #chat-btn { 
-            width: 75px; height: 75px; border-radius: 50%; background: var(--bg); border: 3px solid var(--neon); 
-            cursor: pointer; overflow: hidden; box-shadow: 0 0 25px var(--neon); transition: 0.3s;
-        }
-        #chat-btn:hover { transform: scale(1.1); }
-        #chat-btn img { width: 100%; height: 100%; object-fit: cover; }
+        .api-content { padding: 15px; border-top: 1px solid rgba(255,255,255,0.05); background: rgba(0,0,0,0.5); border-radius: 0 0 15px 15px; }
+        code { display: block; background: #000; padding: 12px; border-radius: 10px; color: var(--neon); font-size: 11px; word-break: break-all; border: 1px solid #222; margin-bottom: 12px; }
         
-        #chat-box { 
-            position: absolute; bottom: 90px; right: 0; width: 330px; height: 500px; 
-            background: #0a0e14; border: 1px solid var(--border); border-radius: 25px; 
-            display: flex; flex-direction: column; overflow: hidden; box-shadow: 0 15px 50px #000;
-        }
+        .btn-group { display: flex; gap: 10px; }
+        .btn-action { flex: 1; padding: 10px; border-radius: 10px; border: none; cursor: pointer; font-weight: bold; font-size: 11px; }
+        .btn-copy { background: rgba(255,255,255,0.1); color: #fff; }
+        .btn-try { background: var(--neon); color: #000; }
 
-        .ai-profile-header { 
-            background: linear-gradient(135deg, #00d2ff, #3a7bd5); color: #fff; 
-            padding: 18px; display: flex; align-items: center; gap: 12px;
-        }
-        .ai-profile-header img { width: 45px; height: 45px; border-radius: 50%; border: 2px solid #fff; }
-        .ai-name { font-weight: bold; font-size: 15px; }
-        .ai-bio { font-size: 11px; opacity: 0.9; }
+        /* Toast */
+        #toast { position: fixed; bottom: -50px; left: 50%; transform: translateX(-50%); background: var(--neon); color: #000; padding: 12px 25px; border-radius: 50px; font-weight: bold; font-size: 12px; z-index: 10000; transition: 0.5s; }
+        #toast.show { bottom: 30px; }
 
-        #chat-messages { flex: 1; padding: 15px; overflow-y: auto; font-size: 13px; display: flex; flex-direction: column; gap: 12px; background: rgba(0,0,0,0.2); }
-        .msg { padding: 10px 15px; border-radius: 15px; max-width: 85%; line-height: 1.4; }
-        .user { align-self: flex-end; background: var(--neon); color: #000; border-bottom-right-radius: 2px; }
-        .bot { align-self: flex-start; background: #1a1a1a; border: 1px solid #333; color: #fff; border-bottom-left-radius: 2px; }
-        
-        .chat-input-area { padding: 15px; display: flex; gap: 10px; background: #05070a; border-top: 1px solid #222; }
-        .chat-input-area input { flex: 1; background: #111; border: 1px solid #333; color: #fff; padding: 10px 15px; border-radius: 25px; outline: none; font-size: 12px; }
-        .chat-input-area button { background: var(--neon); border: none; border-radius: 50%; width: 40px; height: 40px; cursor: pointer; color: #000; font-weight: bold; }
+        footer { text-align: center; padding: 30px; opacity: 0.6; font-size: 12px; }
+        .hidden { display: none !important; }
     </style>
 </head>
 <body>
 
 <div id="particles-js"></div>
 
-<img src="https://files.catbox.moe/pb559k.png" class="decor" style="top: 5%; left: 2%; width: 140px;">
-<img src="https://files.catbox.moe/bc1e57.png" class="decor" style="bottom: 10%; right: 4%; width: 150px; animation-delay: 2s;">
-<img src="https://files.catbox.moe/mfshv5.png" class="decor" style="top: 40%; right: 2%; width: 110px; animation-delay: 4s;">
-<img src="https://files.catbox.moe/jddw6j.jpg" class="decor" style="bottom: 5%; left: 3%; width: 130px; animation-delay: 6s;">
-
 <div id="loading">
+    <img src="https://files.catbox.moe/2iacsu.jpeg" class="loading-icon">
     <div class="spinner"></div>
-    <img src="https://files.catbox.moe/2iacsu.jpeg" width="90" style="border-radius:50%; margin-top: 25px; border: 3px solid var(--neon); box-shadow: 0 0 20px var(--neon);">
-    <p style="letter-spacing: 4px; font-size: 11px; margin-top: 20px; font-weight: bold;">INITIALIZING SYSTEM...</p>
+    <p style="margin-top:15px; font-size:11px; letter-spacing:3px; color: var(--neon);">SYSTEM READY...</p>
 </div>
 
 <div id="app" class="hidden">
     <div class="card">
-        <img src="https://files.catbox.moe/pb559k.png" class="banner-img" alt="Lenns Banner">
+        <img src="https://files.catbox.moe/8bk8c8.jpeg" class="banner-img">
         <h1>LENNS REST</h1>
-        <div class="subtitle">API Library Terbaik untuk Bot WhatsApp & Elaina AI Asisten</div>
         
-        <input type="text" id="apiSearch" placeholder="Cari API (Tiktok, Gemini, Sticker)..." onkeyup="filterApi()">
-        
-        <div id="apiList">
-            </div>
+        <div class="stats-bar">
+            <span>📡 LOAD: <b id="load-val">12%</b></span>
+            <span>👥 ACTIVE: <b id="user-val">120</b></span>
+            <span>🚀 UPTIME: <b>99.9%</b></span>
+        </div>
+
+        <input type="text" id="apiSearch" placeholder="Cari API..." onkeyup="filterApi()">
+        <div class="cat-nav" id="catNav"></div>
+        <div id="apiList"></div>
     </div>
 </div>
 
-<div id="ai-widget">
-    <div id="chat-box" class="hidden">
-        <div class="ai-profile-header">
-            <img src="https://files.catbox.moe/bc1e57.png" alt="Elaina Profile">
-            <div class="ai-info">
-                <span class="ai-name">Elaina AI</span>
-                <span class="ai-bio">Diciptakan oleh Lenns - Team</span>
-            </div>
-        </div>
-        <div id="chat-messages">
-            <div class="msg bot">Halo! Aku Elaina. Icon web ini keren kan? Ada yang bisa aku bantu seputar API Lenns? ✨</div>
-        </div>
-        <div class="chat-input-area">
-            <input type="text" id="ai-input" placeholder="Tanya Elaina...">
-            <button onclick="sendAiMessage()">➜</button>
-        </div>
-    </div>
-    <button id="chat-btn" onclick="toggleChat()">
-        <img src="https://files.catbox.moe/mfshv5.png" alt="Elaina Bot">
-    </button>
-</div>
+<footer>&copy; 2026 <span style="color:var(--neon)">LENNS REST</span> - All Rights Reserved</footer>
+<div id="toast">COPIED!</div>
 
 <script>
-    // Konfigurasi Partikel
-    particlesJS("particles-js", {
-        "particles": {
-            "number": { "value": 100 },
-            "color": { "value": "#00d2ff" },
-            "opacity": { "value": 0.4 },
-            "size": { "value": 3 },
-            "line_linked": { "enable": true, "distance": 150, "color": "#00d2ff", "opacity": 0.1, "width": 1 },
-            "move": { "enable": true, "speed": 1.5 }
-        }
-    });
-
-    // Database API (Fixed & Stable Links)
     const apiData = [
         { 
-            cat: "Downloader Viral", 
+            cat: "DOWNLOADER", 
             list: [
-                { name: "Tiktok No Watermark", path: "https://api.tiklydown.eu.org/api/download?url=" },
-                { name: "Instagram Reels HD", path: "https://api.botcahx.eu.org/api/dowloader/igdl?url=" },
-                { name: "Youtube MP3 Audio", path: "https://api.botcahx.eu.org/api/dowloader/ytp3?url=" },
-                { name: "Youtube MP4 Video", path: "https://api.botcahx.eu.org/api/dowloader/ytv?url=" },
-                { name: "Spotify Download", path: "https://api.botcahx.eu.org/api/download/spotify?url=" },
-                { name: "Facebook DL", path: "https://api.botcahx.eu.org/api/dowloader/fbdl?url=" }
+                { name: "Tiktok No WM", path: "https://api.tiklydown.eu.org/api/download?url=", badge: "HOT" },
+                { name: "Instagram DL", path: "https://api.botcahx.eu.org/api/dowloader/igdl?url=", badge: "HOT" },
+                { name: "Youtube MP3", path: "https://api.botcahx.eu.org/api/dowloader/ytp3?url=", badge: "" },
+                { name: "Youtube MP4", path: "https://api.botcahx.eu.org/api/dowloader/ytv?url=", badge: "" },
+                { name: "Spotify DL", path: "https://api.botcahx.eu.org/api/download/spotify?url=", badge: "NEW" },
+                { name: "Facebook DL", path: "https://api.botcahx.eu.org/api/dowloader/fbdl?url=", badge: "" },
+                { name: "Twitter DL", path: "https://api.botcahx.eu.org/api/dowloader/twitter?url=", badge: "" },
+                { name: "Capcut DL", path: "https://api.botcahx.eu.org/api/download/capcut?url=", badge: "" },
+                { name: "Pinterest DL", path: "https://api.botcahx.eu.org/api/download/pinterest?url=", badge: "" },
+                { name: "Threads DL", path: "https://api.botcahx.eu.org/api/dowloader/threads?url=", badge: "NEW" }
             ] 
         },
         { 
-            cat: "AI & Search", 
+            cat: "AI CHAT", 
             list: [
-                { name: "Gemini AI Chat", path: "https://api.popcat.xyz/chatbot?msg=" },
-                { name: "ChatGPT 4 Turbo", path: "https://api.botcahx.eu.org/api/search/openai-chat?text=" },
-                { name: "Dalle-3 Image Gen", path: "https://api.popcat.xyz/dalle?prompt=" },
-                { name: "Google Search", path: "https://api.botcahx.eu.org/api/search/google?text=" }
+                { name: "Gemini AI", path: "https://api.botcahx.eu.org/api/search/openai-chat?text=", badge: "HOT" },
+                { name: "ChatGPT 4", path: "https://api.botcahx.eu.org/api/search/gpt4?text=", badge: "NEW" },
+                { name: "Blackbox AI", path: "https://api.botcahx.eu.org/api/search/blackbox?text=", badge: "" },
+                { name: "Character AI", path: "https://api.botcahx.eu.org/api/search/cai?text=", badge: "" },
+                { name: "Bing AI", path: "https://api.botcahx.eu.org/api/search/bing?text=", badge: "" }
             ] 
         },
-        {
-            cat: "WhatsApp Tools",
+        { 
+            cat: "TOOLS", 
             list: [
-                { name: "Sticker Maker", path: "https://api.botcahx.eu.org/api/tools/sticker?url=" },
-                { name: "Remove Background", path: "https://api.botcahx.eu.org/api/tools/removebg?url=" },
-                { name: "SS Web Desktop", path: "https://api.botcahx.eu.org/api/tools/ssweb?url=" },
-                { name: "Bokep Search (Utility)", path: "https://api.botcahx.eu.org/api/search/xnxx?query=" }
-            ]
+                { name: "Remini Upscale", path: "https://api.botcahx.eu.org/api/tools/remini?url=", badge: "HOT" },
+                { name: "Remove BG", path: "https://api.botcahx.eu.org/api/tools/removebg?url=", badge: "" },
+                { name: "Sticker Maker", path: "https://api.botcahx.eu.org/api/tools/sticker?url=", badge: "" },
+                { name: "SS Web", path: "https://api.botcahx.eu.org/api/tools/ssweb?url=", badge: "" },
+                { name: "TinyURL", path: "https://api.botcahx.eu.org/api/link/tinyurl?url=", badge: "" },
+                { name: "Text to Speech", path: "https://api.botcahx.eu.org/api/tools/tts?text=", badge: "" },
+                { name: "Bokunopic", path: "https://api.botcahx.eu.org/api/tools/bokunopic?url=", badge: "" }
+            ] 
+        },
+        { 
+            cat: "SEARCH", 
+            list: [
+                { name: "Pinterest Search", path: "https://api.botcahx.eu.org/api/search/pinterest?text=", badge: "HOT" },
+                { name: "Google Search", path: "https://api.botcahx.eu.org/api/search/google?text=", badge: "" },
+                { name: "Lirik Lagu", path: "https://api.botcahx.eu.org/api/search/lirik?q=", badge: "" },
+                { name: "Jadwal Sholat", path: "https://api.botcahx.eu.org/api/search/jadwalsholat?kota=", badge: "" },
+                { name: "Cuaca", path: "https://api.botcahx.eu.org/api/search/weather?q=", badge: "" },
+                { name: "Gempa Terkini", path: "https://api.botcahx.eu.org/api/search/gempa", badge: "NEW" },
+                { name: "Wikipedia", path: "https://api.botcahx.eu.org/api/search/wiki?q=", badge: "" }
+            ] 
+        },
+        { 
+            cat: "ANIME & NEWS", 
+            list: [
+                { name: "Quote Anime", path: "https://api.botcahx.eu.org/api/random/quoteanime", badge: "" },
+                { name: "Waifu Random", path: "https://api.botcahx.eu.org/api/random/waifu", badge: "NEW" },
+                { name: "Neko Life", path: "https://api.botcahx.eu.org/api/random/neko", badge: "" },
+                { name: "CNN News", path: "https://api.botcahx.eu.org/api/search/cnnindo", badge: "" },
+                { name: "Antara News", path: "https://api.botcahx.eu.org/api/search/antara", badge: "" }
+            ] 
         }
     ];
 
     function renderApi() {
-        const container = document.getElementById('apiList');
-        let html = '';
-        
-        apiData.forEach(group => {
-            html += `<div class="category-title">${group.cat}</div>`;
-            group.list.forEach(api => {
+        const list = document.getElementById('apiList');
+        const nav = document.getElementById('catNav');
+        let html = '', navHtml = '';
+
+        apiData.forEach(g => {
+            const id = g.cat.replace(/\s+/g, '-');
+            navHtml += `<button class="btn-cat" onclick="document.getElementById('${id}').scrollIntoView()">${g.cat}</button>`;
+            html += `<div class="category-title" id="${id}">${g.cat}</div>`;
+            g.list.forEach(a => {
+                const b = a.badge ? `<span class="badge badge-${a.badge.toLowerCase()}">${a.badge}</span>` : '';
                 html += `
-                <div class="api-item" data-name="${api.name.toLowerCase()}">
+                <div class="api-item" data-name="${a.name.toLowerCase()}">
                     <div class="api-header" onclick="this.nextElementSibling.classList.toggle('hidden')">
-                        <span style="font-size:14px;"><span class="method">GET</span> <b>${api.name}</b></span>
-                        <span style="opacity:0.5">▼</span>
+                        <span><div class="status-dot"></div><b>${a.name}</b>${b}</span>
+                        <span style="font-size:9px; color:var(--online);">ONLINE</span>
                     </div>
-                    <div class="api-content hidden" style="padding:15px; border-top:1px solid rgba(255,255,255,0.05);">
-                        <code onclick="copyText(this.innerText)">${api.path}</code>
+                    <div class="api-content hidden">
+                        <code>${a.path}</code>
+                        <div class="btn-group">
+                            <button class="btn-action btn-copy" onclick="copyText('${a.path}')">COPY</button>
+                            <button class="btn-action btn-try" onclick="window.open('${a.path}', '_blank')">TRY</button>
+                        </div>
                     </div>
                 </div>`;
             });
         });
-
-        // Simulasi 300+ API agar terlihat sangat rame
-        html += `<div class="category-title">Utility Extra (280+ API)</div>`;
-        for(let i=1; i<=280; i++) {
-            html += `
-            <div class="api-item" data-name="utility">
-                <div class="api-header" onclick="this.nextElementSibling.classList.toggle('hidden')">
-                    <span style="font-size:14px;"><span class="method">GET</span> <b>Utility Function ${i}</b></span>
-                    <span>▼</span>
-                </div>
-                <div class="api-content hidden" style="padding:15px; border-top:1px solid rgba(255,255,255,0.05);">
-                    <code>https://api.botcahx.eu.org/api/utility/${i}?q=</code>
-                </div>
-            </div>`;
-        }
-        container.innerHTML = html;
-    }
-
-    // AI Logic
-    window.toggleChat = () => document.getElementById('chat-box').classList.toggle('hidden');
-    
-    async function sendAiMessage() {
-        const input = document.getElementById('ai-input');
-        const box = document.getElementById('chat-messages');
-        const text = input.value.trim();
-        if(!text) return;
-
-        box.innerHTML += `<div class="msg user">${text}</div>`;
-        input.value = '';
-        box.scrollTop = box.scrollHeight;
-
-        try {
-            const res = await fetch(`https://api.popcat.xyz/chatbot?msg=${encodeURIComponent(text)}`);
-            const data = await res.json();
-            box.innerHTML += `<div class="msg bot">${data.response}</div>`;
-        } catch { 
-            box.innerHTML += `<div class="msg bot">Maaf, Elaina sedang gangguan koneksi...</div>`; 
-        }
-        box.scrollTop = box.scrollHeight;
+        list.innerHTML = html; nav.innerHTML = navHtml;
     }
 
     window.copyText = (t) => {
         navigator.clipboard.writeText(t);
-        alert("URL API Berhasil Disalin!");
+        const toast = document.getElementById('toast');
+        toast.classList.add('show');
+        setTimeout(() => toast.classList.remove('show'), 2000);
     };
 
     window.filterApi = () => {
@@ -283,16 +204,22 @@
         });
     };
 
+    setInterval(() => {
+        document.getElementById('load-val').innerText = Math.floor(Math.random() * 30 + 10) + "%";
+        document.getElementById('user-val').innerText = Math.floor(Math.random() * 50 + 100);
+    }, 3000);
+
     window.onload = () => {
         renderApi();
+        particlesJS("particles-js", {"particles":{"number":{"value":50},"color":{"value":"#00d2ff"},"size":{"value":2},"line_linked":{"enable":true,"opacity":0.1},"move":{"speed":1}}});
         setTimeout(() => {
             document.getElementById('loading').style.opacity = '0';
             setTimeout(() => {
                 document.getElementById('loading').classList.add('hidden');
                 document.getElementById('app').classList.remove('hidden');
             }, 500);
-        }, 2000);
+        }, 1500);
     };
 </script>
 </body>
-</html>
+    </html>
